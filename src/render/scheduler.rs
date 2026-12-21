@@ -202,6 +202,8 @@ impl<'a, T: 'a + AsyncDevice> Scheduler<'a, T> {
                 content = y.next() => {
                     if let Some(Ok(content)) = &content {
                         self.device.draw(content).await?;
+                        // Yield after drawing so the loop doesn't spin the CPU
+                        time::sleep(Duration::from_millis(50)).await;
                     }
                 }
                 _ = change.tick() => {
@@ -213,6 +215,8 @@ impl<'a, T: 'a + AsyncDevice> Scheduler<'a, T> {
                         if elapsed_time > Duration::from_secs(interval_between_change as u64) {
                             //change the screen
                             let _ = tx.send(Command::NextSource);
+                            // Yield after switching source
+                            time::sleep(Duration::from_millis(100)).await;
                         }
                     }
                 }
